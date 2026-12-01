@@ -28,3 +28,9 @@ In Vercel, import the GitHub repository and select `main` as the production bran
 - `src/pages/index.astro` contains the page, responsive CSS, and typing effect.
 - `public/assets/` contains the Figma SVGs and favicon.
 - `docs/` contains the brief, design references, and verification notes.
+
+## Search and discovery
+
+The homepage sets the canonical URL, social preview metadata, and Organization structured data. `public/robots.txt` references the sitemap, which lists the homepage. Update `public/sitemap.xml` when adding public pages and `public/llms.txt` when the studio's public information changes.
+
+The vulnerability disclosure contact is in `public/.well-known/security.txt`. Confirm the inbox and renew the expiration before June 1, 2027.

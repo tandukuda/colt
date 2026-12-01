@@ -2,6 +2,22 @@
 import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
 import '@fontsource/atkinson-hyperlegible-next/latin-700.css';
 import '@fontsource/atkinson-hyperlegible-next/latin-700-italic.css';
+
+const canonical = 'https://colt-lab.xyz/';
+const title = 'Colt Lab | Interface, Product, Web & Visual Design';
+const description = 'Colt Lab is a design studio working across interface, product, web, and visual systems. Launching soon.';
+const instagram = 'https://www.instagram.com/colt__lab';
+const socialImage = new URL('assets/social-card.png', canonical).href;
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Colt Lab',
+  url: canonical,
+  description,
+  logo: new URL('assets/wordmark-mobile.svg', canonical).href,
+  email: 'design@colt-lab.xyz',
+  sameAs: [instagram],
+};
 ---
 
 <!doctype html>
@@ -9,10 +25,23 @@ import '@fontsource/atkinson-hyperlegible-next/latin-700-italic.css';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Colt Lab is a design studio working across interface, product, web, and visual systems. Launching soon." />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#202020" />
     <link rel="icon" type="image/png" href="/assets/Icon.png" />
-    <title>Colt Lab</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Colt Lab" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Pink Colt Lab wordmark on a charcoal background" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(organization)}></script>
   </head>
   <body>
     <header class="brand">
@@ -34,7 +63,7 @@ import '@fontsource/atkinson-hyperlegible-next/latin-700-italic.css';
 
     <footer class="colophon">
       <a class="contact" href="mailto:design@colt-lab.xyz">design@colt-lab.xyz</a>
-      <a class="social" href="https://www.instagram.com/colt__lab" aria-label="Colt Lab on Instagram">
+      <a class="social" href={instagram} aria-label="Colt Lab on Instagram">
         <picture>
           <source media="(width <= 600px)" srcset="/assets/instagram-mobile.svg" />
           <img src="/assets/instagram-desktop.svg" alt="" width="24" height="24" />

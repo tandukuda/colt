@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://colt-lab.xyz/sitemap.xml
