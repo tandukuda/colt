@@ -1,0 +1,363 @@
+---
+import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
+import '@fontsource/atkinson-hyperlegible-next/latin-700.css';
+import '@fontsource/atkinson-hyperlegible-next/latin-700-italic.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Colt Lab is a design studio working across interface, product, web, and visual systems. Launching soon." />
+    <meta name="theme-color" content="#202020" />
+    <link rel="icon" type="image/png" href="/assets/Icon.png" />
+    <title>Colt Lab</title>
+  </head>
+  <body>
+    <header class="brand">
+      <div class="wordmark">
+        <picture>
+          <source media="(width <= 600px)" srcset="/assets/wordmark-mobile.svg" width="144" height="27" />
+          <img src="/assets/wordmark-desktop.svg" alt="Colt Lab" width="178" height="33" />
+        </picture>
+        <img class="wordmark-detail" src="/assets/wordmark-desktop-detail.svg" alt="" width="148" height="28" />
+      </div>
+    </header>
+
+    <main class="hero">
+      <div class="statement">
+        <p id="studio-statement">We’re a studio <span class="phrase">built on</span> <span class="wide-phrase">a belief: the digital experience</span> <span class="wide-phrase">can be <mark>better for everyone.</mark></span> <span class="phrase">We work</span> across interface, product, web, and visual <span class="wide-phrase">systems. <mark id="launch-status">Launching soon</mark></span></p>
+        <span class="caret" aria-hidden="true" hidden></span>
+      </div>
+    </main>
+
+    <footer class="colophon">
+      <a class="contact" href="mailto:design@colt-lab.xyz">design@colt-lab.xyz</a>
+      <a class="social" href="https://www.instagram.com/colt__lab" aria-label="Colt Lab on Instagram">
+        <picture>
+          <source media="(width <= 600px)" srcset="/assets/instagram-mobile.svg" />
+          <img src="/assets/instagram-desktop.svg" alt="" width="24" height="24" />
+        </picture>
+      </a>
+      <small class="copyright">© 2026 Colt Lab</small>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
+        if (motion.matches) return;
+
+        const paragraph = document.querySelector('#studio-statement');
+        const caret = document.querySelector('.caret');
+        const launchStatus = document.querySelector('#launch-status');
+        const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+        const characters = [];
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          for (let offset = 0; offset < node.length; offset++) {
+            characters.push({ node, offset });
+          }
+        }
+
+        const range = document.createRange();
+        const millisecondsPerCharacter = 23;
+        const finalLayout = new ResizeObserver(positionFinalCaret);
+        let startTime;
+        let frame;
+        let stopped = false;
+
+        function stop() {
+          stopped = true;
+          cancelAnimationFrame(frame);
+          finalLayout.disconnect();
+          paragraph.style.removeProperty('clip-path');
+          caret.hidden = true;
+          motion.removeEventListener('change', stop);
+        }
+
+        function positionFinalCaret() {
+          const line = Array.from(launchStatus.getClientRects()).at(-1);
+          const box = paragraph.getBoundingClientRect();
+          const edge = Math.min(line.right - box.left + caret.offsetWidth, box.width - caret.offsetWidth);
+          caret.style.left = `${edge}px`;
+          caret.style.top = `${(line.top + line.bottom) / 2 - box.top}px`;
+        }
+
+        function reveal(now) {
+          startTime ??= now;
+          const count = Math.floor((now - startTime) / millisecondsPerCharacter);
+          if (count >= characters.length) {
+            paragraph.style.removeProperty('clip-path');
+            caret.classList.add('caret--finished');
+            positionFinalCaret();
+            finalLayout.observe(paragraph);
+            return;
+          }
+
+          const { node, offset } = characters[Math.max(0, count - 1)];
+          range.setStart(node, offset);
+          range.setEnd(node, offset + 1);
+
+          const letter = range.getBoundingClientRect();
+          if (!letter.width) {
+            frame = requestAnimationFrame(reveal);
+            return;
+          }
+
+          const box = paragraph.getBoundingClientRect();
+          const lineHeight = parseFloat(getComputedStyle(paragraph).lineHeight);
+          const line = Math.round(((letter.top + letter.bottom) / 2 - box.top) / lineHeight - 0.5);
+          const top = line * lineHeight;
+          const bottom = top + lineHeight;
+          const edge = (count ? letter.right : letter.left) - box.left;
+          const mark = node.parentElement.closest('mark');
+          const atEndOfMark = mark && offset === node.length - 1;
+          const padding = atEndOfMark ? parseFloat(getComputedStyle(mark).paddingRight) : 0;
+          const cut = edge + padding;
+
+          // Clip the paint only, so the full paragraph keeps its layout and remains readable by assistive technology.
+          paragraph.style.clipPath = count
+            ? `polygon(-1em -1em, calc(100% + 1em) -1em, calc(100% + 1em) ${top}px, ${cut}px ${top}px, ${cut}px ${bottom}px, -1em ${bottom}px)`
+            : 'inset(0 100% 0 0)';
+          caret.style.left = `${edge}px`;
+          caret.style.top = `${(top + bottom) / 2}px`;
+          caret.hidden = false;
+          frame = requestAnimationFrame(reveal);
+        }
+
+        paragraph.style.clipPath = 'inset(0 100% 0 0)';
+        motion.addEventListener('change', stop, { once: true });
+        document.fonts.ready.then(() => {
+          if (!stopped) {
+            frame = requestAnimationFrame(reveal);
+          }
+        }, stop);
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --deep: #202020;
+    --pure: #fff;
+    --brave: #fa0b46;
+    --gutter: clamp(1.25rem, 3.333vw, 3rem);
+    color-scheme: dark;
+    background: var(--deep);
+    color: var(--pure);
+    font-family: 'Atkinson Hyperlegible Next', sans-serif;
+    font-synthesis: none;
+  }
+
+  body {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    padding-inline: var(--gutter);
+  }
+
+  .brand {
+    box-sizing: border-box;
+    min-height: 8rem;
+    padding-block-start: 2.5rem;
+  }
+
+  .wordmark {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .wordmark img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+  }
+
+  .wordmark-detail {
+    position: absolute;
+    top: 3px;
+    left: 14.87px;
+    width: 148.387px;
+  }
+
+  .hero {
+    display: grid;
+    align-items: end;
+    min-width: 0;
+    padding-block: clamp(2rem, 6vh, 4rem) 0.25rem;
+  }
+
+  .statement {
+    position: relative;
+    max-width: 84rem;
+    font-size: clamp(2.5rem, 6.6667vw, 6rem);
+    font-weight: 700;
+    line-height: 1.0625;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+
+  .statement p {
+    margin: 0;
+  }
+
+  .phrase {
+    white-space: nowrap;
+  }
+
+  @media (width > 600px) {
+    .wide-phrase {
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .statement mark {
+      margin-inline-start: -0.1em;
+    }
+  }
+
+  .statement mark {
+    background: linear-gradient(var(--brave), var(--brave)) center / 100% calc(1lh - 0.02em) no-repeat;
+    color: var(--deep);
+    font-style: italic;
+    padding-inline: 0.083333em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .caret {
+    position: absolute;
+    width: 0.045em;
+    height: 0.78em;
+    background: var(--pure);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .caret--finished {
+    animation: caret-blink 900ms step-end 4;
+  }
+
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .statement p {
+      clip-path: none !important;
+    }
+
+    .caret {
+      display: none;
+    }
+  }
+
+  .colophon {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 1.25rem;
+    align-items: center;
+    margin-block-start: 1.375rem;
+    padding-block: 1.0625rem 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 22%);
+    font-size: 0.875rem;
+  }
+
+  .contact {
+    justify-self: start;
+    padding-block: 0.6875rem;
+    color: inherit;
+    line-height: 1.375rem;
+    overflow-wrap: anywhere;
+    text-underline-position: from-font;
+    text-decoration-thickness: from-font;
+  }
+
+  .contact:focus-visible,
+  .social:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .social {
+    display: grid;
+    place-items: center;
+  }
+
+  .social img {
+    display: block;
+  }
+
+  .social source {
+    display: none;
+  }
+
+  .copyright {
+    font-size: inherit;
+    line-height: 1.5rem;
+  }
+
+  @media (width <= 600px) {
+    :root {
+      --gutter: 1.25rem;
+    }
+
+    body {
+      grid-template-rows: auto auto auto;
+      align-content: space-between;
+      padding-block: 0.75rem 1.25rem;
+    }
+
+    .brand {
+      display: grid;
+      align-items: center;
+      justify-items: start;
+      min-height: 4rem;
+      padding: 0;
+    }
+
+    .wordmark-detail {
+      display: none !important;
+    }
+
+    .hero {
+      padding-block: clamp(2rem, 7.583vh, 4rem) 2rem;
+    }
+
+    .statement {
+      line-height: 1.1;
+      word-spacing: -0.025em;
+    }
+
+    .statement mark {
+      background-size: 100% 1lh;
+      padding-inline: 0.1em;
+    }
+
+    .colophon {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      margin: 0;
+      padding-block: 0.75rem 0;
+      font-size: 1rem;
+    }
+
+    .social {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .copyright {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
